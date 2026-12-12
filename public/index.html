@@ -1,16 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>باز — مسابقة مباشرة</title><link rel="stylesheet" href="/styles.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
-<body>
-  <main class="shell">
-    <header class="topbar"><div class="brand"><span class="brand-mark">⚡</span><div><b>باز</b><small>مسابقة مباشرة</small></div></div><div class="live"><i></i> مباشر <span id="onlineCount">0</span></div></header>
-    <section class="hero"><div class="eyebrow">مسابقة الأسئلة السريعة</div><h1>من الأسرع؟</h1><p>امسح الرمز من هاتفك واضغط الزر عندما تعرف الإجابة.</p></section>
-    <nav class="tabs"><a class="active" href="/">الشاشة الرئيسية</a><a href="/play.html">دخول المتسابق</a></nav>
-    <section class="grid">
-      <article class="card question-card"><div class="card-head"><span>السؤال الحالي</span><span class="counter" id="counter">1 / 3</span></div><div class="question-stage"><div class="question-number" id="questionNumber">01</div><h2 id="questionText">جاري الاتصال...</h2><div class="winner hidden" id="winner"><span>⚡</span><div><small>الأسرع كان</small><strong id="winnerName">—</strong><em>يمكنك الإجابة شفهيًا الآن</em></div></div></div><div class="controls"><button id="prevBtn" class="ghost">السابق</button><button id="resetBtn" class="primary">إعادة فتح الباز</button><button id="nextBtn" class="ghost">التالي</button></div></article>
-      <aside class="card join-card"><div class="card-head"><span>انضم للمسابقة</span><span class="tag">بالهاتف</span></div><div id="qrcode"></div><p>امسح الرمز بكاميرا هاتفك</p><div class="join-url" id="joinUrl">—</div><div class="tip">كل هاتف يحتاج اسمًا واحدًا فقط.<br>أول ضغط على الباز يظهر هنا فورًا.</div></aside>
-    </section>
-    <section class="card editor"><div class="card-head"><span>تعديل الأسئلة</span><span class="tag muted">للمقدم فقط</span></div><div id="questionsForm"></div><button id="saveBtn" class="save">حفظ الأسئلة</button></section>
-    <footer>نموذج أولي محلي — افتح الرابط على أجهزة متصلة بنفس شبكة Wi‑Fi</footer>
-  </main><script src="/app.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buzz — Live Quiz</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/modern.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
+<body class="join-body"><main class="join-shell join-lobby"><header class="lobby-head"><div class="brand"><span class="brand-mark">⚡</span><div><b>BUZZ</b><small>Live quiz game</small></div></div><div class="host-badge">HOST MODE</div></header>
+<section id="lobbyView"><section class="join-card-main"><div class="eyebrow">JOIN THE GAME</div><h1>Scan the code</h1><p class="lead">Open your camera and scan to join the live quiz.</p><div id="qrcode"></div><div class="scan-label">SCAN TO JOIN</div><div class="join-url" id="joinUrl">—</div></section><section class="players-bar"><div class="players-title"><span class="live-dot"></span><strong id="playerCount">0</strong><span>players joined</span></div><div class="player-list" id="playerList"><span class="empty-players">Waiting for players...</span></div></section></section>
+<section id="questionView" class="question-card card hidden"><div class="card-head"><span>Question <b id="counter">1 / 3</b></span><span class="question-number-small" id="questionNumber">01</span></div><div class="host-question"><h2 id="questionText">—</h2><div id="answerBox" class="answer-box hidden"><span>ANSWER</span><strong id="answerText">—</strong></div></div><div class="question-actions"><button id="showAnswerBtn" class="secondary-button">Show answer</button><button id="nextBtn" class="primary">Next question</button></div></section>
+<div class="lobby-actions"><button id="startNextBtn" class="primary big-action">Next</button><button id="settingsBtn" class="settings-button">⚙ Parameters</button></div>
+<section id="settingsPanel" class="card editor settings-panel hidden"><div class="card-head"><span>Question parameters</span><button id="closeSettingsBtn" class="close-button">×</button></div><div id="questionsForm"></div><button id="saveBtn" class="save">Save questions</button></section>
+<p class="lobby-hint">Questions stay hidden until you press Next.<br>Use Parameters to edit your quiz.</p></main><script src="/join.js"></script><script src="/app.js"></script></body></html>
