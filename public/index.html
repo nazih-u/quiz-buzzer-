@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>باز — مسابقة مباشرة</title><link rel="stylesheet" href="/styles.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div class="brand"><span class="brand-mark">⚡</span><div><b>باز</b><small>مسابقة مباشرة</small></div></div><div class="live"><i></i> مباشر <span id="onlineCount">0</span></div></header>
+    <section class="hero"><div class="eyebrow">مسابقة الأسئلة السريعة</div><h1>من الأسرع؟</h1><p>امسح الرمز من هاتفك واضغط الزر عندما تعرف الإجابة.</p></section>
+    <nav class="tabs"><a class="active" href="/">الشاشة الرئيسية</a><a href="/play.html">دخول المتسابق</a></nav>
+    <section class="grid">
+      <article class="card question-card"><div class="card-head"><span>السؤال الحالي</span><span class="counter" id="counter">1 / 3</span></div><div class="question-stage"><div class="question-number" id="questionNumber">01</div><h2 id="questionText">جاري الاتصال...</h2><div class="winner hidden" id="winner"><span>⚡</span><div><small>الأسرع كان</small><strong id="winnerName">—</strong><em>يمكنك الإجابة شفهيًا الآن</em></div></div></div><div class="controls"><button id="prevBtn" class="ghost">السابق</button><button id="resetBtn" class="primary">إعادة فتح الباز</button><button id="nextBtn" class="ghost">التالي</button></div></article>
+      <aside class="card join-card"><div class="card-head"><span>انضم للمسابقة</span><span class="tag">بالهاتف</span></div><div id="qrcode"></div><p>امسح الرمز بكاميرا هاتفك</p><div class="join-url" id="joinUrl">—</div><div class="tip">كل هاتف يحتاج اسمًا واحدًا فقط.<br>أول ضغط على الباز يظهر هنا فورًا.</div></aside>
+    </section>
+    <section class="card editor"><div class="card-head"><span>تعديل الأسئلة</span><span class="tag muted">للمقدم فقط</span></div><div id="questionsForm"></div><button id="saveBtn" class="save">حفظ الأسئلة</button></section>
+    <footer>نموذج أولي محلي — افتح الرابط على أجهزة متصلة بنفس شبكة Wi‑Fi</footer>
+  </main><script src="/app.js"></script>
+</body></html>
