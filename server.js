@@ -13,7 +13,7 @@ const state = {
     { text: 'ما هي عاصمة المملكة العربية السعودية؟', answer: 'الرياض' },
     { text: 'كم عدد كواكب المجموعة الشمسية؟', answer: 'ثمانية' },
     { text: 'من هو مخترع المصباح الكهربائي؟', answer: 'توماس إديسون' }
-  ], current: 0, winner: null, connected: 0, players: []
+  ], current: 0, started: false, winner: null, connected: 0, players: []
 };
 const clients = new Set();
 const players = new Map();
@@ -47,11 +47,11 @@ wss.on('connection', (ws) => {
       broadcast('players', { players: [...players.values()] });
     }
     if (msg.type === 'reset') { state.winner = null; broadcast('state', snapshot()); }
-    if (msg.type === 'next') { state.current = Math.min(state.current + 1, state.questions.length - 1); state.winner = null; broadcast('state', snapshot()); }
+    if (msg.type === 'next') { if (!state.started) state.started = true; else state.current = Math.min(state.current + 1, state.questions.length - 1); state.winner = null; broadcast('state', snapshot()); }
     if (msg.type === 'previous') { state.current = Math.max(state.current - 1, 0); state.winner = null; broadcast('state', snapshot()); }
     if (msg.type === 'setQuestions' && Array.isArray(msg.questions)) {
       state.questions = msg.questions.filter(q => q && String(q.text).trim()).map(q => ({ text: String(q.text).trim(), answer: String(q.answer || '').trim() }));
-      state.current = 0; state.winner = null; broadcast('state', snapshot());
+      state.current = 0; state.started = false; state.winner = null; broadcast('state', snapshot());
     }
   });
   ws.on('close', () => { clients.delete(ws); if (playerId) players.delete(playerId); broadcast('presence', { connected: clients.size, players: [...players.values()] }); });
