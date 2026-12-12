@@ -8,6 +8,7 @@ function form() { if (!$('#questionsForm')) return; $('#questionsForm').innerHTM
 function renderPlayers(players = []) { if ($('#playerCount')) $('#playerCount').textContent = players.length; if ($('#playerList')) $('#playerList').innerHTML = players.length ? players.map(p => `<span class="player-chip">${p.name}</span>`).join('') : '<span class="empty-players">Waiting for players...</span>'; }
 buzzSocket.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'state') { state = m; render(); form(); renderPlayers(m.players); } if (m.type === 'players' || m.type === 'presence') renderPlayers(m.players); if (m.type === 'buzz') { state.winner = m.winner; renderWinner(); } };
 if ($('#startNextBtn')) $('#startNextBtn').onclick = () => emit('next');
+if ($('#homeBtn')) $('#homeBtn').onclick = () => { emit('home'); if (location.pathname === '/screen.html') setTimeout(() => { location.href = '/'; }, 120); };
 if ($('#nextBtn')) $('#nextBtn').onclick = () => emit('next');
 if ($('#prevBtn')) $('#prevBtn').onclick = () => emit('previous');
 if ($('#resetBtn')) $('#resetBtn').onclick = () => emit('reset');

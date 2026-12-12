@@ -47,6 +47,7 @@ wss.on('connection', (ws) => {
       broadcast('players', { players: [...players.values()] });
     }
     if (msg.type === 'reset') { state.winner = null; broadcast('state', snapshot()); }
+    if (msg.type === 'home') { state.current = 0; state.started = false; state.winner = null; broadcast('home'); players.clear(); broadcast('state', snapshot()); }
     if (msg.type === 'next') { if (!state.started) state.started = true; else state.current = Math.min(state.current + 1, state.questions.length - 1); state.winner = null; broadcast('state', snapshot()); }
     if (msg.type === 'previous') { state.current = Math.max(state.current - 1, 0); state.winner = null; broadcast('state', snapshot()); }
     if (msg.type === 'setQuestions' && Array.isArray(msg.questions)) {
