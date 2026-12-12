@@ -28,7 +28,7 @@ const server = http.createServer(async (req, res) => {
   const file = path === '/' ? 'index.html' : path.slice(1);
   const target = join(root, file);
   if (!target.startsWith(root) || !existsSync(target)) { res.writeHead(404); return res.end('Not found'); }
-  res.writeHead(200, { 'Content-Type': mime[extname(target)] || 'application/octet-stream' });
+  res.writeHead(200, { 'Content-Type': mime[extname(target)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   createReadStream(target).pipe(res);
 });
 
