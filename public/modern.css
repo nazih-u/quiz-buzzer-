@@ -577,3 +577,44 @@ input::placeholder { color: #a6b0c9; }
   }
   .buzz:active, .buzz:disabled { transform: none; }
 }
+
+/* BUSINESS BATTLE: stage identity; presentation only. */
+:root{--night:#070b15;--card:#111a2b;--well:#0b1220;--ink:#f7f9ff;--muted:#a9b8d0;--line:#293b55;--mint:#c8ff39;--mint-ink:#111b04;--iris:#7bc9ff;--peach:#ffb45c;--focus:#c8ff39;--radius:14px}
+body{background-color:var(--night);background-image:radial-gradient(ellipse at 85% 0%,#18304b 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#263414 0,transparent 42%),linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:auto,auto,48px 48px,48px 48px;font-family:Arial,Helvetica,sans-serif}
+.join-shell,.shell{width:min(1440px,calc(100% - var(--gutter)*2))}
+.brand b{font-size:clamp(1rem,2.4vw,1.65rem);font-weight:950;letter-spacing:-.045em;font-style:italic}.brand small{letter-spacing:.16em;text-transform:uppercase;font-size:.62rem}.brand-mark{background:var(--mint);color:#101800;border:0;border-radius:8px;box-shadow:0 0 24px #c8ff3940}
+.host-badge,.live{border-color:#c8ff3966;color:var(--mint);background:#c8ff3910;letter-spacing:.12em}
+.join-card-main,.finished-card,.card,.players-bar{background:linear-gradient(135deg,#17263b,#0d1423 70%);border:1px solid #344964;border-radius:14px;box-shadow:0 18px 60px #0005}
+.join-card-main{border-top:3px solid var(--mint);min-height:clamp(310px,46vh,520px)}
+.join-card-main h1,.hero h1,.finished-card h1,.player-card h1{font-weight:950;letter-spacing:-.055em;line-height:1.02}.join-card-main h1{font-size:clamp(2.8rem,6vw,6.2rem);text-transform:uppercase}.eyebrow{letter-spacing:.19em;font-weight:800}
+#qrcode,.mini-qr{border:4px solid var(--mint);box-shadow:0 0 34px #c8ff3925;border-radius:10px}
+.players-bar{border-left:3px solid var(--mint)}.player-list{flex-wrap:wrap;overflow:visible}.player-chip{--team:#7bc9ff;background:#0b1424!important;color:var(--team)!important;border:1px solid var(--team);border-radius:8px;font-size:clamp(.85rem,1.5vw,1.15rem);font-weight:800;padding:.65rem .95rem;overflow-wrap:anywhere;max-width:100%;box-shadow:inset 0 -3px #ffffff0b}.player-chip:nth-child(6n+1){--team:#7bc9ff}.player-chip:nth-child(6n+2){--team:#ff7c91}.player-chip:nth-child(6n+3){--team:#c8ff39}.player-chip:nth-child(6n+4){--team:#ffd166}.player-chip:nth-child(6n+5){--team:#c4a0ff}.player-chip:nth-child(6n+6){--team:#55e8d5}
+.primary,.save,.finished-card .home-button{background:var(--mint);color:#142000;border-color:#e0ff9b;box-shadow:0 4px 0 #668b17,0 0 24px #c8ff3922;text-transform:uppercase;font-weight:900;letter-spacing:.06em}.settings-button,.secondary-button,.ghost,.home-button{background:#121e30;border-color:#40536d}.big-action{min-height:58px;min-width:12rem}
+.question-card{border-top:3px solid var(--mint)}.card-head{letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}.question-number-small,.question-stage .question-number{display:block;color:var(--mint);font-weight:900;opacity:.8}.host-question,.question-stage{background:radial-gradient(ellipse at center,#1d304b,#0d1525 75%);min-height:clamp(240px,40vh,470px)}.host-question h2,.question-stage h2{font-size:clamp(1.8rem,4.6vw,4.6rem);font-weight:900;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}.answer-box{background:#172d20;border-color:#86c843}.answer-box span{color:var(--mint)}
+.buzz-winner,.winner{background:linear-gradient(110deg,#c8ff39,#82dc29);color:#101b05;border:1px solid #e6ffac;box-shadow:0 0 36px #c8ff3955}.buzz-winner small,.winner small,.buzz-winner em,.winner em{color:#263d0a}.buzz-winner strong,.winner strong{font-size:clamp(1.5rem,4vw,3rem);font-weight:950}.buzz-winner>span,.winner>span{background:#101b05;color:var(--mint)}
+.player-shell{width:min(100%,480px)}.player-card{border-top:3px solid var(--mint);padding:clamp(20px,5vw,36px)}.player-status{background:#c8ff3912;color:var(--mint);border:1px solid #c8ff3955;text-transform:uppercase;font-weight:800;letter-spacing:.1em}.buzz{width:min(76vw,310px);height:auto;aspect-ratio:1;background:radial-gradient(circle at 35% 25%,#edffad,#c8ff39 48%,#8cce14);color:#142000;border:8px solid #547b16;box-shadow:0 10px 0 #30490d,0 0 50px #c8ff3940;font-size:clamp(2.5rem,11vw,4.5rem);font-weight:950;letter-spacing:-.06em}.buzz:disabled{background:#263449;border-color:#40536d;color:#d4deed;box-shadow:0 5px 0 #111827}.buzz:active{transform:translateY(4px)}
+@keyframes battle-signal{0%{box-shadow:0 0 0 0 #c8ff3970;transform:scale(.97)}45%{box-shadow:0 0 45px 8px #c8ff3950;transform:scale(1.02)}100%{box-shadow:0 0 24px #c8ff3930;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){.buzz-winner:not(.hidden),.winner:not(.hidden){animation:battle-signal .65s ease-out both}.buzz:not(:disabled)::after{animation:button-ring 2s infinite}.player-chip{animation:rise-in .3s ease-out both}}
+@media(max-width:700px){.join-card-main{min-height:0}.join-card-main h1{font-size:clamp(2.3rem,9vw,4rem)}.host-question,.question-stage{min-height:240px}.brand small{letter-spacing:.07em}.player-list{justify-content:flex-start}.player-card{padding:20px}}
+
+/* Decorative CSS 3D bricks: home lobby only, no game logic. */
+.lego-home .join-card-main{position:relative;isolation:isolate;overflow:hidden}
+.lego-home .join-card-main > :not(.lego-scene){position:relative;z-index:1}
+.lego-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;perspective:850px;opacity:.88}
+.brick-float{position:absolute;width:120px;height:60px;perspective:600px;animation:lego-hover 7s ease-in-out infinite alternate;filter:drop-shadow(0 15px 20px #0007)}
+.brick-solid{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-32deg) rotateZ(-12deg);animation:lego-turn 15s ease-in-out infinite alternate}
+.brick-face{position:absolute;display:block;box-sizing:border-box;border:1px solid #dfff85;border-radius:2px;backface-visibility:hidden}
+.brick-face.front,.brick-face.back{width:120px;height:60px;background:linear-gradient(145deg,#b6f52b,#639d08)}
+.brick-face.front{transform:translateZ(32px)}.brick-face.back{transform:rotateY(180deg) translateZ(32px)}
+.brick-face.left,.brick-face.right{width:64px;height:60px;left:28px;background:linear-gradient(145deg,#8ecb14,#416b05)}
+.brick-face.left{transform:rotateY(-90deg) translateZ(60px)}.brick-face.right{transform:rotateY(90deg) translateZ(60px)}
+.brick-face.top,.brick-face.bottom{width:120px;height:64px;top:-2px;background:#c8ff39}
+.brick-face.top{transform:rotateX(90deg) translateZ(30px);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);place-items:center;overflow:visible}
+.brick-face.bottom{transform:rotateX(-90deg) translateZ(30px);background:#426b05}
+.brick-stud{display:block;width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#edffad,#c8ff39 60%,#a2db19);border:1px solid #e3ff91;box-shadow:0 4px 0 #79aa10,0 6px 3px #4e780866;transform:translateY(-3px)}
+.brick-1{left:7%;top:20%;scale:1.05;rotate:-12deg}.brick-2{right:7%;top:17%;scale:.85;rotate:18deg;animation-delay:-2s}.brick-3{left:15%;bottom:12%;scale:.7;rotate:23deg;animation-delay:-4s}.brick-4{right:13%;bottom:13%;scale:1.1;rotate:-18deg;animation-delay:-1s}.brick-5{left:-3%;top:57%;scale:.48;opacity:.4;animation-delay:-3s}.brick-6{right:-2%;top:52%;scale:.5;opacity:.4;animation-delay:-5s}
+@keyframes lego-hover{from{transform:translateY(-13px)}to{transform:translateY(17px)}}
+@keyframes lego-turn{from{transform:rotateX(-25deg) rotateY(-35deg) rotateZ(-12deg)}to{transform:rotateX(-45deg) rotateY(35deg) rotateZ(12deg)}}
+@media(max-width:850px){.lego-scene{opacity:.35}.brick-1,.brick-4{scale:.65}.brick-2,.brick-3{scale:.45}.brick-5,.brick-6{display:none}}
+@media(max-width:480px){.lego-scene{opacity:.18}.brick-1,.brick-3{left:-35px}.brick-2,.brick-4{right:-35px}}
+@media(prefers-reduced-motion:reduce){.brick-float,.brick-solid{animation:none!important}}
