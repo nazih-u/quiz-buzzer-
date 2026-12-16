@@ -618,3 +618,13 @@ body{background-color:var(--night);background-image:radial-gradient(ellipse at 8
 @media(max-width:850px){.lego-scene{opacity:.35}.brick-1,.brick-4{scale:.65}.brick-2,.brick-3{scale:.45}.brick-5,.brick-6{display:none}}
 @media(max-width:480px){.lego-scene{opacity:.18}.brick-1,.brick-3{left:-35px}.brick-2,.brick-4{right:-35px}}
 @media(prefers-reduced-motion:reduce){.brick-float,.brick-solid{animation:none!important}}
+
+/* Decorative question-stage bricks, behind all interactive content. */
+.host-question,.question-stage{position:relative;isolation:isolate;overflow:hidden}
+.host-question > :not(.lego-scene),.question-stage > :not(.lego-scene){position:relative;z-index:1}
+.question-lego{opacity:.42;mask-image:linear-gradient(90deg,#000 0%,#000 9%,transparent 25%,transparent 75%,#000 91%,#000 100%)}
+.question-lego .brick-1{left:2%;top:12%;scale:.8}
+.question-lego .brick-2{right:2%;top:12%;scale:.75}
+.question-lego .brick-3{left:3%;bottom:8%;scale:.55}
+.question-lego .brick-4{right:3%;bottom:8%;scale:.85}
+@media(max-width:700px){.question-lego{opacity:.22}.question-lego .brick-1,.question-lego .brick-4{scale:.45}}

@@ -10,10 +10,59 @@ const root = join(fileURLToPath(new URL('.', import.meta.url)), 'public');
 const port = Number(process.env.PORT || 3000);
 const state = {
   questions: [
-    { text: 'ما هي عاصمة المملكة العربية السعودية؟', answer: 'الرياض' },
-    { text: 'كم عدد كواكب المجموعة الشمسية؟', answer: 'ثمانية' },
-    { text: 'من هو مخترع المصباح الكهربائي؟', answer: 'توماس إديسون' }
-  ], current: 0, started: false, finished: false, winner: null, connected: 0, players: []
+  {
+    "text": "What does CEO stand for?",
+    "answer": "Chief Executive Officer"
+  },
+  {
+    "text": "Which company uses the slogan \"Just Do It\"?",
+    "answer": "Nike"
+  },
+  {
+    "text": "What does B2B stand for?",
+    "answer": "Business to Business"
+  },
+  {
+    "text": "What do we call the money a business earns after subtracting all its expenses?",
+    "answer": "Net Profit"
+  },
+  {
+    "text": "What are the four Ps of marketing?",
+    "answer": "Product, Price, Place, Promotion"
+  },
+  {
+    "text": "Which company was founded by Jeff Bezos?",
+    "answer": "Amazon"
+  },
+  {
+    "text": "What does SWOT stand for?",
+    "answer": "Strengths, Weaknesses, Opportunities, Threats"
+  },
+  {
+    "text": "A company sells a product for €100, and its total cost is €60. What is the profit margin?",
+    "answer": "40%"
+  },
+  {
+    "text": "What is the term for a market dominated by a single seller?",
+    "answer": "Monopoly"
+  },
+  {
+    "text": "What do we call a privately held startup valued at $1 billion or more?",
+    "answer": "Unicorn"
+  },
+  {
+    "text": "What is the point at which total revenue equals total costs?",
+    "answer": "Break-even Point"
+  },
+  {
+    "text": "An investor pays €50,000 for 10% ownership of a company. What is the implied post-money valuation?",
+    "answer": "€500,000"
+  },
+  {
+    "text": "A company increases its sales by 20% and then experiences a 20% decrease in sales. Are its sales back to the original amount?",
+    "answer": "No, sales are 4% lower than the original amount."
+  }
+], current: 0, started: false, finished: false, winner: null, connected: 0, players: []
 };
 const clients = new Set();
 const players = new Map();
