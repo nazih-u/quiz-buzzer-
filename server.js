@@ -145,13 +145,13 @@ wss.on('connection', (ws) => {
     }
     if(msg.type==='board' && !playerId && state.started && !state.finished && !state.intro && !state.board){state.board=true;state.acted=!state.winner;broadcast('state',snapshot());}
     if(msg.type==='strategy' && !playerId && state.board && !state.acted && !state.finished && state.winner){
-      const actor=players.get(state.winner.id), target=players.get(msg.target);
+      const actor=players.get(state.winner.id);
       if(!actor || actor.floors<=0) return;
       if(msg.action==='build'){actor.floors++;actor.built++;}
-      else if(msg.action==='destroy' && target && target.id!==actor.id && target.floors>0){target.floors--;target.lost++;}
+      else if(msg.action==='destroy'){actor.floors--;actor.lost++;}
       else return;
       state.acted=true;
-      if(players.size>1 && [...players.values()].filter(p=>p.floors>0).length===1) state.finished=true;
+      if([...players.values()].filter(p=>p.floors>0).length<=1 && (players.size>1 || actor.floors===0)) state.finished=true;
       broadcast('state',snapshot());
     }
     if (msg.type === 'next' && !playerId && !state.finished) {

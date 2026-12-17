@@ -10,3 +10,5 @@ window.levelIndex=i=>i<4?0:i<8?1:i<12?2:3;window.levelNames=['Easy','Medium','Ha
 Object.assign(dictionary,{'Empire board':'Imperijų lentelė','Final results':'Galutiniai rezultatai','Floors':'Aukštai','Build':'Statyti','Destroy':'Griauti','Eliminated':'Pašalinta','Watch the remaining teams':'Stebėkite likusias komandas','Strategy phase':'Strategijos etapas','Correct answer':'Teisingas atsakymas','No correct answer':'Nėra teisingo atsakymo','Skip action':'Praleisti veiksmą','Next level':'Kitas lygis','View results':'Rodyti rezultatus','Winner':'Nugalėtojas','Joint winners':'Bendri nugalėtojai','Add question':'Pridėti klausimą','Remove':'Pašalinti','Built':'Pastatyta','Lost':'Prarasta','Game already started.':'Žaidimas jau prasidėjo.','Select rival':'Pasirinkite varžovą'});
 
 Object.assign(dictionary,{'Show Results':'Rodyti rezultatus'});
+
+Object.assign(dictionary,{'Correct answer · Build +1':'Teisingas atsakymas · Statyti +1','Wrong answer · Destroy −1':'Neteisingas atsakymas · Griauti −1'});
