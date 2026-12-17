@@ -13,7 +13,8 @@
   document.addEventListener('webkitfullscreenchange', sync);
   if (!enter || !leave) {
     button.disabled = true;
-    button.textContent = 'Full screen unavailable';
+    button.textContent = tr('Full screen unavailable');
+    document.addEventListener('battlelanguage',()=>{button.textContent=tr('Full screen unavailable');});
     return;
   }
   button.addEventListener('click', async () => {
@@ -21,9 +22,10 @@
       if (active()) await leave.call(document);
       else await enter.call(root);
     } catch (error) {
-      window.alert('Full screen is unavailable in this browser or window. Try opening the host page directly.');
+      window.alert(tr('Full screen is unavailable in this browser or window. Try opening the host page directly.'));
     }
     sync();
   });
+  document.addEventListener('battlelanguage',sync);
   sync();
 })();
