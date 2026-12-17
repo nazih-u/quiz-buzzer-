@@ -6,7 +6,7 @@
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
   const leave = document.exitFullscreen || document.webkitExitFullscreen;
   const sync = () => {
-    button.textContent = active() ? 'Exit full screen' : '⛶ Full screen';
+    button.textContent = tr(active() ? 'Exit full screen' : '⛶ Full screen');
     button.setAttribute('aria-pressed', String(active()));
   };
   document.addEventListener('fullscreenchange', sync);

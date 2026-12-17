@@ -11,58 +11,84 @@ const port = Number(process.env.PORT || 3000);
 const state = {
   questions: [
   {
-    "text": "What does CEO stand for?",
-    "answer": "Chief Executive Officer"
-  },
-  {
     "text": "Which company uses the slogan \"Just Do It\"?",
-    "answer": "Nike"
-  },
-  {
-    "text": "What does B2B stand for?",
-    "answer": "Business to Business"
-  },
-  {
-    "text": "What do we call the money a business earns after subtracting all its expenses?",
-    "answer": "Net Profit"
-  },
-  {
-    "text": "What are the four Ps of marketing?",
-    "answer": "Product, Price, Place, Promotion"
+    "answer": "Nike",
+    "ltText": "Kuri įmonė naudoja šūkį „Just Do It“?",
+    "ltAnswer": "Nike"
   },
   {
     "text": "Which company was founded by Jeff Bezos?",
-    "answer": "Amazon"
+    "answer": "Amazon",
+    "ltText": "Kurią įmonę įkūrė Jeffas Bezosas?",
+    "ltAnswer": "Amazon"
   },
   {
-    "text": "What does SWOT stand for?",
-    "answer": "Strengths, Weaknesses, Opportunities, Threats"
+    "text": "What does CEO stand for?",
+    "answer": "Chief Executive Officer",
+    "ltText": "Ką reiškia santrumpa CEO?",
+    "ltAnswer": "Chief Executive Officer – generalinis direktorius"
   },
   {
-    "text": "A company sells a product for €100, and its total cost is €60. What is the profit margin?",
-    "answer": "40%"
+    "text": "What does B2B stand for?",
+    "answer": "Business to Business",
+    "ltText": "Ką reiškia B2B?",
+    "ltAnswer": "Business to Business – verslas verslui"
+  },
+  {
+    "text": "What do we call the money a business earns after subtracting all its expenses?",
+    "answer": "Net Profit",
+    "ltText": "Kaip vadinamas pelnas atėmus visas išlaidas?",
+    "ltAnswer": "Grynasis pelnas"
   },
   {
     "text": "What is the term for a market dominated by a single seller?",
-    "answer": "Monopoly"
+    "answer": "Monopoly",
+    "ltText": "Kaip vadinama rinka, kurioje yra vienas pardavėjas?",
+    "ltAnswer": "Monopolija"
   },
   {
-    "text": "What do we call a privately held startup valued at $1 billion or more?",
-    "answer": "Unicorn"
+    "text": "What are the four Ps of marketing?",
+    "answer": "Product, Price, Place, Promotion",
+    "ltText": "Kokie yra keturi rinkodaros komplekso elementai (4P)?",
+    "ltAnswer": "Produktas, kaina, vieta (paskirstymas), rėmimas"
+  },
+  {
+    "text": "What does SWOT stand for?",
+    "answer": "Strengths, Weaknesses, Opportunities, Threats",
+    "ltText": "Ką reiškia SWOT (SSGG)?",
+    "ltAnswer": "Stiprybės, silpnybės, galimybės, grėsmės"
   },
   {
     "text": "What is the point at which total revenue equals total costs?",
-    "answer": "Break-even Point"
+    "answer": "Break-even Point",
+    "ltText": "Kaip vadinamas taškas, kai pajamos lygios sąnaudoms?",
+    "ltAnswer": "Lūžio taškas"
+  },
+  {
+    "text": "What do we call a privately held startup valued at $1 billion or more?",
+    "answer": "Unicorn",
+    "ltText": "Kaip vadinamas privatus startuolis, vertas bent milijardo JAV dolerių?",
+    "ltAnswer": "Vienaragis"
+  },
+  {
+    "text": "A company sells a product for €100, and its total cost is €60. What is the profit margin?",
+    "answer": "40%",
+    "ltText": "Prekės kaina 100 €, o visos sąnaudos 60 €. Kokia pelno marža?",
+    "ltAnswer": "40 %"
   },
   {
     "text": "An investor pays €50,000 for 10% ownership of a company. What is the implied post-money valuation?",
-    "answer": "€500,000"
+    "answer": "€500,000",
+    "ltText": "Investuotojas moka 50 000 € už 10 % įmonės. Kokia įmonės vertė po investicijos?",
+    "ltAnswer": "500 000 €"
   },
   {
     "text": "A company increases its sales by 20% and then experiences a 20% decrease in sales. Are its sales back to the original amount?",
-    "answer": "No, sales are 4% lower than the original amount."
+    "answer": "No, sales are 4% lower than the original amount.",
+    "ltText": "Pardavimai padidėja 20 %, o tada sumažėja 20 %. Ar jie grįžta į pradinį lygį?",
+    "ltAnswer": "Ne, jie 4 % mažesni."
   }
-], current: 0, started: false, finished: false, winner: null, connected: 0, players: []
+], language:'en', timers:[3,5,10,15], intros:true, intro:false, unlockAt:0, current: 0, started: false, finished: false, winner: null, connected: 0, players: []
 };
 const clients = new Set();
 const players = new Map();
@@ -70,7 +96,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 
 function send(ws, type, data = {}) { if (ws.readyState === 1) ws.send(JSON.stringify({ type, ...data })); }
 function broadcast(type, data = {}) { for (const ws of clients) send(ws, type, data); }
-function snapshot() { return { ...state, connected: clients.size, players: [...players.values()] }; }
+function level(i) { return i<4?0:i<8?1:i<12?2:3; }
+function prepare(intro=false) { state.winner=null; state.intro=intro && state.intros; state.unlockAt=state.intro?0:Date.now()+state.timers[level(state.current)]*1000; }
+function snapshot() { return { ...state, serverNow:Date.now(), connected: clients.size, players: [...players.values()] }; }
 
 const server = http.createServer(async (req, res) => {
   const path = req.url?.split('?')[0] || '/';
@@ -87,7 +115,7 @@ wss.on('connection', (ws) => {
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     if (msg.type === 'claim') {
-      if (!playerId || !players.has(playerId)) return;
+      if (!playerId || !players.has(playerId) || !state.started || state.finished || state.intro || Date.now()<state.unlockAt) return send(ws, "state", snapshot());
       if (!state.winner) { state.winner = { ...players.get(playerId) }; broadcast('buzz', { winner: state.winner }); }
       else send(ws, 'busy', { winner: state.winner });
     }
@@ -105,18 +133,24 @@ wss.on('connection', (ws) => {
       send(ws, 'joinAccepted', { name });
       broadcast('players', { players: [...players.values()] });
     }
-    if (msg.type === 'reset') { state.winner = null; broadcast('state', snapshot()); }
-    if (msg.type === 'home') { state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('home'); players.clear(); broadcast('state', snapshot()); }
-    if (msg.type === 'next') {
-      if (!state.started) { state.started = true; state.finished = false; }
-      else if (state.current < state.questions.length - 1) state.current += 1;
-      else state.finished = true;
-      state.winner = null; broadcast('state', snapshot());
+    if (msg.type === 'reset') { prepare(state.intro); broadcast('state', snapshot()); }
+    if (msg.type === 'home') { state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('home'); players.clear(); broadcast('state', snapshot()); }
+    if (msg.type === 'settings' && !state.started && !playerId) {
+      state.language=msg.language==='lt'?'lt':'en'; state.intros=!!msg.intros;
+      if(Array.isArray(msg.timers)&&msg.timers.length===4) state.timers=msg.timers.map(x=>Math.max(0,Math.min(60,Math.round(Number(x)||0))));
+      broadcast('state',snapshot());
     }
-    if (msg.type === 'previous') { state.current = Math.max(state.current - 1, 0); state.started = true; state.finished = false; state.winner = null; broadcast('state', snapshot()); }
+    if (msg.type === 'next' && !playerId) {
+      if (!state.started) { state.started=true; state.finished=false; prepare(true); }
+      else if(state.intro) prepare(false);
+      else if(state.current<state.questions.length-1) { const old=level(state.current++); prepare(old!==level(state.current)); }
+      else {state.finished=true; state.winner=null; state.intro=false;}
+      broadcast('state',snapshot());
+    }
+    if (msg.type === 'previous' && !playerId) { state.current=Math.max(0,state.current-1); state.started=true; state.finished=false; prepare(false); broadcast('state',snapshot()); }
     if (msg.type === 'setQuestions' && Array.isArray(msg.questions)) {
-      state.questions = msg.questions.filter(q => q && String(q.text).trim()).map(q => ({ text: String(q.text).trim(), answer: String(q.answer || '').trim() }));
-      state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('state', snapshot());
+      state.questions = msg.questions.filter(q => q && String(q.text).trim()).map(q => ({ text: String(q.text).trim(), answer: String(q.answer || '').trim(), ltText:String(q.ltText||'').trim(), ltAnswer:String(q.ltAnswer||'').trim() }));
+      state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('state', snapshot());
     }
   });
   ws.on('close', () => { clients.delete(ws); if (playerId) players.delete(playerId); broadcast('presence', { connected: clients.size, players: [...players.values()] }); });
