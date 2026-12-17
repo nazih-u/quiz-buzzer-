@@ -135,6 +135,7 @@ wss.on('connection', (ws) => {
     }
     if (msg.type === 'reset') { prepare(state.intro); broadcast('state', snapshot()); }
     if (msg.type === 'home') { state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('home'); players.clear(); broadcast('state', snapshot()); }
+    if (msg.type === 'language' && !state.started && !playerId) { state.language=msg.language==='lt'?'lt':'en'; broadcast('language',{language:state.language}); }
     if (msg.type === 'settings' && !state.started && !playerId) {
       state.language=msg.language==='lt'?'lt':'en'; state.intros=!!msg.intros;
       if(Array.isArray(msg.timers)&&msg.timers.length===4) state.timers=msg.timers.map(x=>Math.max(0,Math.min(60,Math.round(Number(x)||0))));
