@@ -628,3 +628,9 @@ body{background-color:var(--night);background-image:radial-gradient(ellipse at 8
 .question-lego .brick-3{left:3%;bottom:8%;scale:.55}
 .question-lego .brick-4{right:3%;bottom:8%;scale:.85}
 @media(max-width:700px){.question-lego{opacity:.22}.question-lego .brick-1,.question-lego .brick-4{scale:.45}}
+
+/* Host-only fullscreen control */
+.fullscreen-button { white-space: nowrap; border-color: #c8ff39; color: #c8ff39; }
+.fullscreen-button[aria-pressed="true"] { background: #c8ff39; color: #101510; }
+.fullscreen-button:disabled { opacity: .55; cursor: not-allowed; }
+.screen-actions { flex-wrap: wrap; }
