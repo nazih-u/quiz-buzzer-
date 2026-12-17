@@ -87,12 +87,22 @@ wss.on('connection', (ws) => {
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     if (msg.type === 'claim') {
-      if (!state.winner) { state.winner = { id: msg.id, name: String(msg.name || 'متسابق').slice(0, 30) }; broadcast('buzz', { winner: state.winner }); }
+      if (!playerId || !players.has(playerId)) return;
+      if (!state.winner) { state.winner = { ...players.get(playerId) }; broadcast('buzz', { winner: state.winner }); }
       else send(ws, 'busy', { winner: state.winner });
     }
     if (msg.type === 'join') {
-      playerId = String(msg.id || '');
-      if (playerId) players.set(playerId, { id: playerId, name: String(msg.name || 'Player').slice(0, 30) });
+      const id = String(msg.id || '');
+      const name = String(msg.name || '').trim().slice(0, 30);
+      const key = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+      if (!id || !name) return send(ws, 'joinError', { message: 'Please enter a team name.' });
+      if ((players.has(id) && playerId !== id) || [...players.values()].some(p => p.id !== playerId && key(p.name) === key(name))) {
+        return send(ws, 'joinError', { message: 'This name already exists. Please choose another name.' });
+      }
+      if (playerId && playerId !== id) return;
+      playerId = id;
+      players.set(id, { id, name });
+      send(ws, 'joinAccepted', { name });
       broadcast('players', { players: [...players.values()] });
     }
     if (msg.type === 'reset') { state.winner = null; broadcast('state', snapshot()); }
