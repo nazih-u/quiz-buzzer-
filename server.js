@@ -96,8 +96,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 
 function send(ws, type, data = {}) { if (ws.readyState === 1) ws.send(JSON.stringify({ type, ...data })); }
 function broadcast(type, data = {}) { for (const ws of clients) send(ws, type, data); }
-function level(i) { return i<4?0:i<8?1:i<12?2:3; }
-function prepare(intro=false) { state.winner=null; state.intro=intro && state.intros; state.unlockAt=state.intro?0:Date.now()+state.timers[level(state.current)]*1000; }
+state.questions.forEach((q,i)=>q.level=i<4?0:i<8?1:i<12?2:3);
+function level(i) { return state.questions[i]?.level ?? 0; }
+function prepare(intro=false) { state.winner=null; state.board=false; state.acted=false; state.intro=intro && state.intros; state.unlockAt=state.intro?0:Date.now()+state.timers[level(state.current)]*1000; }
 function snapshot() { return { ...state, serverNow:Date.now(), connected: clients.size, players: [...players.values()] }; }
 
 const server = http.createServer(async (req, res) => {
@@ -115,7 +116,7 @@ wss.on('connection', (ws) => {
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     if (msg.type === 'claim') {
-      if (!playerId || !players.has(playerId) || !state.started || state.finished || state.intro || Date.now()<state.unlockAt) return send(ws, "state", snapshot());
+      if (!playerId || !players.has(playerId) || !state.started || state.finished || state.board || players.get(playerId).floors<=0 || state.intro || Date.now()<state.unlockAt) return send(ws, "state", snapshot());
       if (!state.winner) { state.winner = { ...players.get(playerId) }; broadcast('buzz', { winner: state.winner }); }
       else send(ws, 'busy', { winner: state.winner });
     }
@@ -123,38 +124,51 @@ wss.on('connection', (ws) => {
       const id = String(msg.id || '');
       const name = String(msg.name || '').trim().slice(0, 30);
       const key = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+      if(state.started && !players.has(id)) return send(ws,'joinError',{message:'Game already started.'});
       if (!id || !name) return send(ws, 'joinError', { message: 'Please enter a team name.' });
-      if ((players.has(id) && playerId !== id) || [...players.values()].some(p => p.id !== playerId && key(p.name) === key(name))) {
+      if ((players.has(id) && players.get(id).online && playerId !== id) || [...players.values()].some(p => p.id !== playerId && key(p.name) === key(name))) {
         return send(ws, 'joinError', { message: 'This name already exists. Please choose another name.' });
       }
       if (playerId && playerId !== id) return;
       playerId = id;
-      players.set(id, { id, name });
+      players.set(id, { ...(players.get(id)||{floors:3,built:0,lost:0}), id, name, online:true });
       send(ws, 'joinAccepted', { name });
       broadcast('players', { players: [...players.values()] });
     }
-    if (msg.type === 'reset') { prepare(state.intro); broadcast('state', snapshot()); }
-    if (msg.type === 'home') { state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('home'); players.clear(); broadcast('state', snapshot()); }
+    if (msg.type === 'reset' && !playerId && !state.board && !state.finished) { prepare(state.intro); broadcast('state', snapshot()); }
+    if (msg.type === 'home' && !playerId) { state.board=false; state.acted=false; state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('home'); players.clear(); broadcast('state', snapshot()); }
     if (msg.type === 'language' && !state.started && !playerId) { state.language=msg.language==='lt'?'lt':'en'; broadcast('language',{language:state.language}); }
     if (msg.type === 'settings' && !state.started && !playerId) {
       state.language=msg.language==='lt'?'lt':'en'; state.intros=!!msg.intros;
       if(Array.isArray(msg.timers)&&msg.timers.length===4) state.timers=msg.timers.map(x=>Math.max(0,Math.min(60,Math.round(Number(x)||0))));
       broadcast('state',snapshot());
     }
-    if (msg.type === 'next' && !playerId) {
-      if (!state.started) { state.started=true; state.finished=false; prepare(true); }
-      else if(state.intro) prepare(false);
-      else if(state.current<state.questions.length-1) { const old=level(state.current++); prepare(old!==level(state.current)); }
-      else {state.finished=true; state.winner=null; state.intro=false;}
+    if(msg.type==='board' && !playerId && state.started && !state.finished && !state.intro && !state.board){state.board=true;state.acted=!state.winner||!!msg.skip;broadcast('state',snapshot());}
+    if(msg.type==='strategy' && !playerId && state.board && !state.acted && !state.finished && state.winner){
+      const actor=players.get(state.winner.id), target=players.get(msg.target);
+      if(!actor || actor.floors<=0) return;
+      if(msg.action==='build'){actor.floors++;actor.built++;}
+      else if(msg.action==='destroy' && target && target.id!==actor.id && target.floors>0){target.floors--;target.lost++;}
+      else if(msg.action!=='skip') return;
+      state.acted=true;
+      if(players.size>1 && [...players.values()].filter(p=>p.floors>0).length===1) state.finished=true;
       broadcast('state',snapshot());
     }
-    if (msg.type === 'previous' && !playerId) { state.current=Math.max(0,state.current-1); state.started=true; state.finished=false; prepare(false); broadcast('state',snapshot()); }
-    if (msg.type === 'setQuestions' && Array.isArray(msg.questions)) {
-      state.questions = msg.questions.filter(q => q && String(q.text).trim()).map(q => ({ text: String(q.text).trim(), answer: String(q.answer || '').trim(), ltText:String(q.ltText||'').trim(), ltAnswer:String(q.ltAnswer||'').trim() }));
-      state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('state', snapshot());
+    if (msg.type === 'next' && !playerId && !state.finished) {
+      if (!state.started) { state.started=true; state.finished=false; prepare(true); }
+      else if(state.intro) prepare(false);
+      else if(!state.board || !state.acted) return;
+      else if(state.current<state.questions.length-1) { const old=level(state.current++); prepare(old!==level(state.current)); }
+      else {state.finished=true; state.winner=null; state.board=false; state.acted=false; state.intro=false;}
+      broadcast('state',snapshot());
+    }
+    if (msg.type === 'previous' && !playerId && !state.started) { state.current=Math.max(0,state.current-1); state.started=true; state.finished=false; prepare(false); broadcast('state',snapshot()); }
+    if (msg.type === 'setQuestions' && !playerId && !state.started && Array.isArray(msg.questions) && msg.questions.some(q=>q?.text?.trim())) {
+      state.questions = msg.questions.filter(q => q && String(q.text).trim()).map(q => ({ text: String(q.text).trim(), answer: String(q.answer || '').trim(), ltText:String(q.ltText||'').trim(), ltAnswer:String(q.ltAnswer||'').trim(), level:Math.max(0,Math.min(3,Number(q.level)||0)) })).sort((a,b)=>a.level-b.level);
+      state.board=false; state.acted=false; state.intro=false; state.unlockAt=0; state.current = 0; state.started = false; state.finished = false; state.winner = null; broadcast('state', snapshot());
     }
   });
-  ws.on('close', () => { clients.delete(ws); if (playerId) players.delete(playerId); broadcast('presence', { connected: clients.size, players: [...players.values()] }); });
+  ws.on('close', () => { clients.delete(ws); if (playerId && players.has(playerId)) { if(state.started) players.get(playerId).online=false; else players.delete(playerId); } broadcast('presence', { connected: clients.size, players: [...players.values()] }); });
 });
 server.listen(port, '0.0.0.0', () => {
   let ips = [];
